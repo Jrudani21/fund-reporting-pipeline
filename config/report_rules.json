@@ -1,0 +1,8 @@
+{
+  "campaign": "Q2-2026-HNW-REVIEW",
+  "stale_price_days": 5,
+  "hnw_min_value": 100000,
+  "max_per_advisor": 5,
+  "required_nonempty": ["latest_price", "account_holdings", "transaction_detail", "monthly_net_flows", "outreach_candidates"],
+  "max_exceptions_total": 10
+}
