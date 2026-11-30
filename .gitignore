@@ -1,0 +1,9 @@
+__pycache__/
+logs/
+reports/Fund_Reporting_Output.xlsx
+*.tmp
+.pytest_cache/
+.pytest_tmp/
+.ruff_cache/
+.superpowers/
+.sure/
