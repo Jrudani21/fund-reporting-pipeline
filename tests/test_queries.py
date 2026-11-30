@@ -1,7 +1,7 @@
 import pandas as pd
 import pytest
 
-from queries import load_queries, run_query
+from queries import connect_readonly, load_queries, run_query
 
 P = {"as_of": "2026-06-30", "start": "2026-04-01", "end": "2026-06-30", "campaign": "Q2-2026-HNW-REVIEW",
      "stale_price_days": 5, "hnw_min_value": 100000, "max_per_advisor": 5}
@@ -53,3 +53,55 @@ def test_transaction_detail(conn):
                      "AND units > 0 AND amount > 0 AND txn_date BETWEEN '2026-04-01' AND '2026-06-30'").fetchone()[0]
     assert len(df) == n
     assert isinstance(df, pd.DataFrame)
+
+
+def test_monthly_net_flows_matches_python(conn):
+    df = run_query(conn, "monthly_net_flows", P)
+    raw = pd.read_sql_query(
+        "SELECT fund_id, substr(txn_date,1,7) m, txn_type, amount FROM transactions WHERE status='POSTED' "
+        "AND txn_type IN ('PURCHASE','REDEMPTION') AND units > 0 AND amount > 0", conn)
+    sub = raw[(raw.fund_id == "F001") & (raw.m == "2026-05")]
+    expected = sub[sub.txn_type == "PURCHASE"].amount.sum() - sub[sub.txn_type == "REDEMPTION"].amount.sum()
+    got = df[(df.fund_id == "F001") & (df.month == "2026-05")].net_flow.iloc[0]
+    assert abs(got - expected) < 0.01
+    f1 = df[df.fund_id == "F001"].sort_values("month")
+    assert pd.isna(f1.prev_net_flow.iloc[0])
+    assert (f1.prev_net_flow.iloc[1:].values == f1.net_flow.iloc[:-1].values).all()
+
+
+def test_outreach_candidates(conn):
+    df = run_query(conn, "outreach_candidates", P)
+    assert len(df) > 0
+    assert not set(df.client_id) & {f"C{i:04d}" for i in range(1, 11)}
+    assert set(df.client_id) <= {f"C{i:04d}" for i in range(1, 31)}
+    assert (df.total_value >= 100000).all()
+    sizes = df.groupby("advisor_id").size().to_dict()
+    assert sizes == {"ADV002": 2, "ADV003": 5, "ADV004": 5, "ADV005": 5}  # cap really bites
+    assert "C0030" not in set(df.client_id)  # below threshold
+    h = run_query(conn, "account_holdings", P)
+    totals = (h[(h.advisor_id == "ADV003") & (h.segment == "HNW")].groupby("client_id").position_value.sum()
+              .sort_values(ascending=False))
+    assert len(totals) == 6
+    adv3 = df[df.advisor_id == "ADV003"].sort_values("rank_in_advisor")
+    assert list(adv3.client_id) == list(totals.index[:5])
+    assert totals.index[5] not in set(df.client_id)
+
+
+@pytest.mark.parametrize("etype,entity", [
+    ("MISSING_PRICE", "F011"), ("STALE_PRICE", "F012"),
+    ("DUPLICATE_HOLDING", "A0007|F003|2026-06-30"), ("INVALID_TRANSACTION", "T005001")])
+def test_each_injected_error_caught(conn, etype, entity):
+    df = run_query(conn, "data_exceptions", P)
+    assert ((df.exception_type == etype) & (df.entity_id == entity)).any()
+
+
+def test_exceptions_exactly_the_injected_four(conn):
+    assert len(run_query(conn, "data_exceptions", P)) == 4
+
+
+def test_clean_data_has_no_exceptions(clean_db_path):
+    c = connect_readonly(clean_db_path)
+    try:
+        assert len(run_query(c, "data_exceptions", P)) == 0
+    finally:
+        c.close()
