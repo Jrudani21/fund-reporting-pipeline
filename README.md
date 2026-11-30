@@ -77,6 +77,8 @@ Default run output (rows returned): latest_price 11, account_holdings 927, trans
 
 ## Dashboard
 
+Live: https://fund-reporting-pipeline.vercel.app
+
 `site/index.html` is a static dashboard of the same report: headline figures, monthly purchases against redemptions, position value by fund, net flow by fund and month, the advisor outreach list and the data exceptions. Its data file `site/data.json` comes from the same six queries:
 
 ```
