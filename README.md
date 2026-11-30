@@ -10,7 +10,7 @@ Advisors need outreach lists backed by SQL-extracted asset positions, transactio
 
 All client, advisor, account, transaction, price and fund records are synthetic. No data from any real insurer, no real client records, no real fund pricing. Position values are illustrative, not NAV.
 
-There is no openly licensed Canadian dataset with fund-level daily prices, client accounts, holdings or transactions. Public industry figures exist (the Securities and Investment Management Association's monthly investment fund statistics; fund categories from the Canadian Investment Funds Standards Committee at https://www.cifsc.org/mutual-fund-categories/) but they are aggregates and are not published under an open licence, so this repo names them for context and copies no figures.
+There is no openly licensed Canadian dataset with fund-level daily prices, client accounts, holdings or transactions. Public industry sources exist, such as the fund categories published by the Canadian Investment Funds Standards Committee (https://www.cifsc.org/mutual-fund-categories/), but they are category lists and aggregates, not client-level records, so this repo links to them for context and copies no figures.
 
 `src/generate_data.py` builds the SQLite database with a fixed seed (42), so the same seed gives the same data. It injects four known data errors on purpose, so the checks have something real to catch:
 
