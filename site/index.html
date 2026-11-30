@@ -8,7 +8,7 @@
 <style>
 :root {
   color-scheme: light;
-  --page: #f9f9f7; --surface: #fcfcfb; --ink: #0b0b0b; --ink-2: #52514e; --muted: #898781;
+  --page: #f9f9f7; --surface: #fcfcfb; --ink: #0b0b0b; --ink-2: #52514e; --muted: #6b6a65;
   --grid: #e1e0d9; --axis: #c3c2b7; --ring: rgba(11,11,11,0.10);
   --s1: #2a78d6; --s2: #eb6834; --pos: #2a78d6; --neg: #e34948; --mid: #f0efec;
   --good: #0ca30c; --warning: #fab219; --serious: #ec835a; --critical: #d03b3b;
@@ -46,9 +46,13 @@ h2 { font-size: 15.5px; margin: 0; font-weight: 650; }
 .legend { display: flex; gap: 16px; font-size: 12.5px; color: var(--ink-2); margin-bottom: 6px; }
 .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
 svg { display: block; width: 100%; height: auto; overflow: visible; }
-svg text { fill: var(--muted); font-size: 11.5px; font-variant-numeric: tabular-nums; }
+svg text { fill: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
 svg .lbl { fill: var(--ink-2); font-size: 12px; }
-.hit { fill: transparent; cursor: default; }
+.hit { fill: transparent; }
+[data-tip] { cursor: pointer; outline: none; }
+[data-tip]:focus-visible .bar, .c[data-tip]:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.chart { min-height: 60px; }
+@media (prefers-reduced-motion: reduce) { #tip { transition: none; } }
 .bar-group:hover .bar { opacity: .85; }
 table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
 th { text-align: left; font-weight: 600; color: var(--ink-2); font-size: 12px; padding: 8px 10px; border-bottom: 1px solid var(--axis); }
@@ -59,10 +63,10 @@ tr:last-child td { border-bottom: 0; }
   padding: 2px 8px 2px 6px; border-radius: 999px; white-space: nowrap; background: color-mix(in oklab, var(--c) 16%, transparent); }
 .chip svg { width: 12px; height: 12px; display: inline; }
 .heat { display: grid; gap: 2px; font-size: 12px; }
-.heat .h { color: var(--muted); font-size: 11.5px; text-align: center; padding-bottom: 2px; }
+.heat .h { color: var(--muted); font-size: 12px; text-align: center; padding-bottom: 2px; }
 .heat .f { color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-right: 8px; align-self: center; }
 .heat .c { height: 30px; border-radius: 4px; }
-.scale { display: flex; align-items: center; gap: 8px; font-size: 11.5px; color: var(--muted); margin-top: 10px; }
+.scale { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); margin-top: 10px; }
 .scale .bar { flex: 0 0 160px; height: 8px; border-radius: 4px;
   background: linear-gradient(90deg, var(--neg), var(--mid), var(--pos)); }
 details { margin-top: 10px; font-size: 12.5px; color: var(--ink-2); }
@@ -77,7 +81,7 @@ footer a { color: var(--ink-2); }
 </style>
 </head>
 <body>
-<div class="wrap" id="app"><p class="err">Loading report data…</p></div>
+<main class="wrap" id="app"><p class="err">Loading report data…</p></main>
 <div id="tip" role="tooltip"></div>
 <script>
 const $ = (h) => { const t = document.createElement("template"); t.innerHTML = h.trim(); return t.content.firstChild; };
@@ -87,16 +91,24 @@ const money = (v, d = 1) => v == null ? "—" : (Math.abs(v) >= 1e6 ? `$${(v / 1
 const full = (v) => v == null ? "—" : v.toLocaleString("en-CA", { style: "currency", currency: "CAD", maximumFractionDigits: 0 });
 const MONTH = (m) => new Date(m + "-01T00:00:00").toLocaleString("en-CA", { month: "short" });
 const tip = document.getElementById("tip");
-function showTip(e, html) { tip.innerHTML = html; tip.style.opacity = 1;
-  const x = Math.min(e.clientX + 14, innerWidth - tip.offsetWidth - 8), y = Math.max(8, e.clientY - tip.offsetHeight - 12);
+function showTip(px, py, html) { tip.innerHTML = html; tip.style.opacity = 1;
+  const x = Math.max(8, Math.min(px + 14, innerWidth - tip.offsetWidth - 8)), y = Math.max(8, py - tip.offsetHeight - 12);
   tip.style.left = x + "px"; tip.style.top = y + "px"; }
 const hideTip = () => { tip.style.opacity = 0; };
+const plain = (html) => html.replace(/<br>/g, ", ").replace(/<[^>]+>/g, "").replace(/&amp;/g, "&");
+// Tooltips work by mouse, keyboard focus (Tab) and tap; each mark also carries an aria-label.
 function bindTips(root) {
   root.querySelectorAll("[data-tip]").forEach((el) => {
-    el.addEventListener("mousemove", (e) => showTip(e, el.dataset.tip));
+    el.setAttribute("tabindex", "0"); el.setAttribute("role", "img"); el.setAttribute("aria-label", plain(el.dataset.tip));
+    el.addEventListener("mousemove", (e) => showTip(e.clientX, e.clientY, el.dataset.tip));
     el.addEventListener("mouseleave", hideTip);
+    el.addEventListener("click", (e) => showTip(e.clientX, e.clientY, el.dataset.tip));
+    el.addEventListener("focus", () => { const r = el.getBoundingClientRect(); showTip(r.left + r.width / 2, r.top, el.dataset.tip); });
+    el.addEventListener("blur", hideTip);
   });
 }
+addEventListener("scroll", hideTip, { passive: true });
+addEventListener("keydown", (e) => { if (e.key === "Escape") hideTip(); });
 // Bar with 4px rounded data-end, square at the baseline.
 function vbar(x, y, w, h, r = 4) { r = Math.min(r, h, w / 2);
   return `M${x},${y + h}V${y + r}Q${x},${y} ${x + r},${y}H${x + w - r}Q${x + w},${y} ${x + w},${y + r}V${y + h}Z`; }
@@ -118,8 +130,8 @@ const ICON = {
 };
 const chip = (level, text) => `<span class="chip" style="--c:var(--${level})">${ICON[level]}${esc(text)}</span>`;
 
-function monthlyChart(rows) {
-  const W = 620, H = 260, L = 52, B = 26, T = 10, plotH = H - B - T, plotW = W - L - 8;
+function monthlyChart(rows, W) {
+  const H = 260, L = 52, B = 26, T = 10, plotH = H - B - T, plotW = W - L - 8;
   const max = niceMax(Math.max(...rows.flatMap((r) => [r.purchases, r.redemptions])));
   const gw = plotW / rows.length, bw = Math.min(26, gw * 0.3), gap = 2;
   const y = (v) => T + plotH - (v / max) * plotH;
@@ -135,28 +147,28 @@ function monthlyChart(rows) {
       <path class="bar" d="${vbar(x2, y(r.redemptions), bw, y(0) - y(r.redemptions))}" fill="var(--s2)"/></g>`;
     s += `<text x="${cx}" y="${H - 6}" text-anchor="middle">${MONTH(r.month)}</text>`;
   });
-  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Monthly posted purchases and redemptions, January to June 2026">${s}</svg>`;
+  return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="group" aria-label="Monthly posted purchases and redemptions, January to June 2026">${s}</svg>`;
 }
 
-function exposureChart(funds) {
+function exposureChart(funds, W) {
   const rows = [...funds].sort((a, b) => (b.position_value ?? -1) - (a.position_value ?? -1));
-  const W = 520, rowH = 26, L = 170, R = 70, T = 4, H = T + rows.length * rowH;
+  const rowH = 28, L = Math.min(150, W * 0.36), R = 56, T = 4, H = T + rows.length * rowH;
   const max = Math.max(...rows.map((f) => f.position_value || 0));
   let s = "";
   rows.forEach((f, i) => {
-    const yy = T + i * rowH, name = `${f.fund_id} · ${f.fund_type === "MUTUAL" ? "Mutual" : "Segregated"}`;
-    s += `<text class="lbl" x="0" y="${yy + 17}">${esc(name)}</text>`;
+    const yy = T + i * rowH, name = `${f.fund_id} · ${f.fund_type === "MUTUAL" ? "Mutual" : (W < 420 ? "Seg." : "Segregated")}`;
+    s += `<text class="lbl" x="0" y="${yy + 18}">${esc(name)}</text>`;
     if (f.position_value == null) {
-      s += `<text x="${L}" y="${yy + 17}" fill="var(--critical)" style="fill:var(--critical);font-weight:600">no price, value unknown</text>`;
+      s += `<text x="${L + 6}" y="${yy + 18}" style="fill:var(--critical);font-weight:600">no price</text>`;
       return; }
     const w = ((W - L - R) * f.position_value) / max;
     const t = `<b>${esc(f.fund_name)}</b> (${f.fund_id})<br>${f.fund_type === "MUTUAL" ? "Mutual" : "Segregated"} · ${esc(f.asset_class)} · ${f.currency}<br>Position value ${full(f.position_value)}<br>Latest price ${f.price.toFixed(4)} on ${f.price_date}`;
     s += `<g class="bar-group" data-tip="${esc(t)}"><rect class="hit" x="0" y="${yy}" width="${W}" height="${rowH}"/>
       <path class="bar" d="${hbar(L, yy + 5, Math.max(w, 2), rowH - 10)}" fill="var(--s1)"/></g>
-      <text x="${L + w + 6}" y="${yy + 17}">${money(f.position_value)}</text>`;
+      <text x="${L + w + 6}" y="${yy + 18}">${money(f.position_value)}</text>`;
   });
   s += `<line x1="${L}" x2="${L}" y1="0" y2="${H}" stroke="var(--axis)"/>`;
-  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Position value by fund on the reporting date">${s}</svg>`;
+  return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="group" aria-label="Position value by fund on the reporting date">${s}</svg>`;
 }
 
 function heatmap(funds, cells) {
@@ -164,7 +176,7 @@ function heatmap(funds, cells) {
   const val = new Map(cells.map((c) => [c.fund_id + c.month, c.net_flow]));
   const maxAbs = Math.max(...cells.map((c) => Math.abs(c.net_flow)));
   const color = (v) => `color-mix(in oklab, var(${v >= 0 ? "--pos" : "--neg"}) ${Math.round(Math.sqrt(Math.abs(v) / maxAbs) * 100)}%, var(--mid))`;
-  let h = `<div class="heat" style="grid-template-columns: 150px repeat(${months.length}, 1fr)"><div></div>`;
+  let h = `<div class="heat" style="grid-template-columns: minmax(84px, 150px) repeat(${months.length}, minmax(0, 1fr))"><div></div>`;
   months.forEach((m) => { h += `<div class="h">${MONTH(m)}</div>`; });
   funds.forEach((f) => {
     h += `<div class="f" title="${esc(f.fund_name)}">${f.fund_id} · ${esc(f.fund_name.replace(/ \d+$/, ""))}</div>`;
@@ -195,13 +207,13 @@ function render(d) {
     <div class="card"><h2>Monthly purchases vs redemptions</h2>
       <p class="cap">Posted, valid transactions, all funds, January to June 2026</p>
       <div class="legend"><span><i style="background:var(--s1)"></i>Purchases</span><span><i style="background:var(--s2)"></i>Redemptions</span></div>
-      ${monthlyChart(d.monthly)}
+      <div class="chart" data-chart="monthly"></div>
       <details><summary>Show as table</summary><table><thead><tr><th>Month</th><th class="num">Purchases</th><th class="num">Redemptions</th><th class="num">Net flow</th></tr></thead><tbody>
       ${d.monthly.map((r) => `<tr><td>${r.month}</td><td class="num">${full(r.purchases)}</td><td class="num">${full(r.redemptions)}</td><td class="num">${full(r.net_flow)}</td></tr>`).join("")}
       </tbody></table></details></div>
     <div class="card"><h2>Position value by fund</h2>
       <p class="cap">Units × latest valid price on ${m.as_of}. Includes the duplicate holding, shown on purpose.</p>
-      ${exposureChart(d.funds)}</div>
+      <div class="chart" data-chart="exposure"></div></div>
   </section>
   <section class="card" style="margin-bottom:16px"><h2>Net flow by fund and month</h2>
     <p class="cap">Purchases minus redemptions; deeper blue means more money in. Hover a cell for the amount.</p>
@@ -222,6 +234,14 @@ function render(d) {
   <footer>Built from the six SQL queries in <a href="https://github.com/Jrudani21/fund-reporting-pipeline">fund-reporting-pipeline</a>.
     Data file <code>site/data.json</code> is written by <code>python src/export_dashboard.py</code>. All records are synthetic.</footer>`;
   bindTips(app);
+  const draw = { monthly: (w) => monthlyChart(d.monthly, w), exposure: (w) => exposureChart(d.funds, w) };
+  app.querySelectorAll(".chart").forEach((el) => {
+    let last = 0;
+    const redraw = () => { const w = Math.round(el.clientWidth); if (w && w !== last) { last = w;
+      el.innerHTML = draw[el.dataset.chart](w); bindTips(el); } };
+    redraw();
+    new ResizeObserver(redraw).observe(el);
+  });
 }
 
 fetch("data.json").then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(render)
