@@ -1,0 +1,701 @@
+{
+ "meta": {
+  "as_of": "2026-06-30",
+  "start": "2026-04-01",
+  "end": "2026-06-30",
+  "campaign": "Q2-2026-HNW-REVIEW",
+  "disclaimer": "All client, advisor, account, transaction, price and fund records are synthetic. No data from any real insurer, no real client records, no real fund pricing. Position values are illustrative, not NAV."
+ },
+ "kpis": {
+  "total_position_value": 70337005.97,
+  "inflows": 18868859.59,
+  "outflows": 11551646.18,
+  "net_flow": 7317213.41,
+  "funds_priced": 11,
+  "funds_total": 12,
+  "outreach": 17,
+  "exceptions": 4
+ },
+ "funds": [
+  {
+   "fund_id": "F001",
+   "fund_name": "Evergreen Balanced Fund 1",
+   "fund_type": "MUTUAL",
+   "asset_class": "Equity",
+   "currency": "CAD",
+   "position_value": 6523825.16,
+   "price": 23.4405,
+   "price_date": "2026-06-30"
+  },
+  {
+   "fund_id": "F002",
+   "fund_name": "Evergreen Income Portfolio 2",
+   "fund_type": "MUTUAL",
+   "asset_class": "Fixed Income",
+   "currency": "CAD",
+   "position_value": 7340831.88,
+   "price": 35.7655,
+   "price_date": "2026-06-30"
+  },
+  {
+   "fund_id": "F003",
+   "fund_name": "Apex Growth Pool 3",
+   "fund_type": "MUTUAL",
+   "asset_class": "Balanced",
+   "currency": "CAD",
+   "position_value": 3282501.06,
+   "price": 13.9498,
+   "price_date": "2026-06-30"
+  },
+  {
+   "fund_id": "F004",
+   "fund_name": "Northwind Core Pool 4",
+   "fund_type": "MUTUAL",
+   "asset_class": "Money Market",
+   "currency": "CAD",
+   "position_value": 3164849.41,
+   "price": 12.7489,
+   "price_date": "2026-06-30"
+  },
+  {
+   "fund_id": "F005",
+   "fund_name": "Delta Balanced Class 5",
+   "fund_type": "MUTUAL",
+   "asset_class": "Equity",
+   "currency": "USD",
+   "position_value": 5043038.22,
+   "price": 22.4025,
+   "price_date": "2026-06-30"
+  },
+  {
+   "fund_id": "F006",
+   "fund_name": "Cedar Balanced Fund 6",
+   "fund_type": "MUTUAL",
+   "asset_class": "Fixed Income",
+   "currency": "CAD",
+   "position_value": 3522044.21,
+   "price": 13.2376,
+   "price_date": "2026-06-30"
+  },
+  {
+   "fund_id": "F007",
+   "fund_name": "Northwind Growth Portfolio 7",
+   "fund_type": "SEGREGATED",
+   "asset_class": "Balanced",
+   "currency": "CAD",
+   "position_value": 7492527.72,
+   "price": 34.5728,
+   "price_date": "2026-06-30"
+  },
+  {
+   "fund_id": "F008",
+   "fund_name": "Delta Dynamic Fund 8",
+   "fund_type": "SEGREGATED",
+   "asset_class": "Money Market",
+   "currency": "CAD",
+   "position_value": 12428599.5,
+   "price": 53.3161,
+   "price_date": "2026-06-30"
+  },
+  {
+   "fund_id": "F009",
+   "fund_name": "Delta Growth Pool 9",
+   "fund_type": "SEGREGATED",
+   "asset_class": "Equity",
+   "currency": "CAD",
+   "position_value": 3164832.82,
+   "price": 16.3212,
+   "price_date": "2026-06-30"
+  },
+  {
+   "fund_id": "F010",
+   "fund_name": "Evergreen Core Class 10",
+   "fund_type": "SEGREGATED",
+   "asset_class": "Fixed Income",
+   "currency": "USD",
+   "position_value": 10971916.42,
+   "price": 42.9254,
+   "price_date": "2026-06-30"
+  },
+  {
+   "fund_id": "F011",
+   "fund_name": "Cedar Growth Series 11",
+   "fund_type": "SEGREGATED",
+   "asset_class": "Balanced",
+   "currency": "CAD",
+   "position_value": null,
+   "price": null,
+   "price_date": null
+  },
+  {
+   "fund_id": "F012",
+   "fund_name": "Delta Income Fund 12",
+   "fund_type": "SEGREGATED",
+   "asset_class": "Money Market",
+   "currency": "CAD",
+   "position_value": 7402039.57,
+   "price": 35.1268,
+   "price_date": "2026-06-15"
+  }
+ ],
+ "monthly": [
+  {
+   "month": "2026-01",
+   "purchases": 5932966.82,
+   "redemptions": 3485135.37,
+   "net_flow": 2447831.45
+  },
+  {
+   "month": "2026-02",
+   "purchases": 5630230.25,
+   "redemptions": 3496368.95,
+   "net_flow": 2133861.3
+  },
+  {
+   "month": "2026-03",
+   "purchases": 6151569.43,
+   "redemptions": 3357652.15,
+   "net_flow": 2793917.28
+  },
+  {
+   "month": "2026-04",
+   "purchases": 6504102.79,
+   "redemptions": 3793019.83,
+   "net_flow": 2711082.96
+  },
+  {
+   "month": "2026-05",
+   "purchases": 6429273.54,
+   "redemptions": 3679999.79,
+   "net_flow": 2749273.75
+  },
+  {
+   "month": "2026-06",
+   "purchases": 5935483.26,
+   "redemptions": 4078626.56,
+   "net_flow": 1856856.7
+  }
+ ],
+ "fund_month": [
+  {
+   "fund_id": "F001",
+   "month": "2026-01",
+   "net_flow": 153688.1
+  },
+  {
+   "fund_id": "F001",
+   "month": "2026-02",
+   "net_flow": 80576.68
+  },
+  {
+   "fund_id": "F001",
+   "month": "2026-03",
+   "net_flow": 321813.3
+  },
+  {
+   "fund_id": "F001",
+   "month": "2026-04",
+   "net_flow": -115342.26
+  },
+  {
+   "fund_id": "F001",
+   "month": "2026-05",
+   "net_flow": 124619.48
+  },
+  {
+   "fund_id": "F001",
+   "month": "2026-06",
+   "net_flow": 56619.08
+  },
+  {
+   "fund_id": "F002",
+   "month": "2026-01",
+   "net_flow": 332685.26
+  },
+  {
+   "fund_id": "F002",
+   "month": "2026-02",
+   "net_flow": 217644.9
+  },
+  {
+   "fund_id": "F002",
+   "month": "2026-03",
+   "net_flow": 408161.13
+  },
+  {
+   "fund_id": "F002",
+   "month": "2026-04",
+   "net_flow": 426975.42
+  },
+  {
+   "fund_id": "F002",
+   "month": "2026-05",
+   "net_flow": 399646.23
+  },
+  {
+   "fund_id": "F002",
+   "month": "2026-06",
+   "net_flow": -72140.34
+  },
+  {
+   "fund_id": "F003",
+   "month": "2026-01",
+   "net_flow": 183574.96
+  },
+  {
+   "fund_id": "F003",
+   "month": "2026-02",
+   "net_flow": 58601.46
+  },
+  {
+   "fund_id": "F003",
+   "month": "2026-03",
+   "net_flow": 119399.36
+  },
+  {
+   "fund_id": "F003",
+   "month": "2026-04",
+   "net_flow": 169888.15
+  },
+  {
+   "fund_id": "F003",
+   "month": "2026-05",
+   "net_flow": 72057.69
+  },
+  {
+   "fund_id": "F003",
+   "month": "2026-06",
+   "net_flow": 71493.12
+  },
+  {
+   "fund_id": "F004",
+   "month": "2026-01",
+   "net_flow": 110328.46
+  },
+  {
+   "fund_id": "F004",
+   "month": "2026-02",
+   "net_flow": 126920.14
+  },
+  {
+   "fund_id": "F004",
+   "month": "2026-03",
+   "net_flow": 55217.79
+  },
+  {
+   "fund_id": "F004",
+   "month": "2026-04",
+   "net_flow": 132564.42
+  },
+  {
+   "fund_id": "F004",
+   "month": "2026-05",
+   "net_flow": 171841.37
+  },
+  {
+   "fund_id": "F004",
+   "month": "2026-06",
+   "net_flow": 64047.28
+  },
+  {
+   "fund_id": "F005",
+   "month": "2026-01",
+   "net_flow": 74014.87
+  },
+  {
+   "fund_id": "F005",
+   "month": "2026-02",
+   "net_flow": 57096.28
+  },
+  {
+   "fund_id": "F005",
+   "month": "2026-03",
+   "net_flow": 32510.64
+  },
+  {
+   "fund_id": "F005",
+   "month": "2026-04",
+   "net_flow": 120899.9
+  },
+  {
+   "fund_id": "F005",
+   "month": "2026-05",
+   "net_flow": -4655.79
+  },
+  {
+   "fund_id": "F005",
+   "month": "2026-06",
+   "net_flow": 244266.71
+  },
+  {
+   "fund_id": "F006",
+   "month": "2026-01",
+   "net_flow": 80054.69
+  },
+  {
+   "fund_id": "F006",
+   "month": "2026-02",
+   "net_flow": 32492.19
+  },
+  {
+   "fund_id": "F006",
+   "month": "2026-03",
+   "net_flow": 64514.76
+  },
+  {
+   "fund_id": "F006",
+   "month": "2026-04",
+   "net_flow": 158702.06
+  },
+  {
+   "fund_id": "F006",
+   "month": "2026-05",
+   "net_flow": 68203.05
+  },
+  {
+   "fund_id": "F006",
+   "month": "2026-06",
+   "net_flow": 11235.59
+  },
+  {
+   "fund_id": "F007",
+   "month": "2026-01",
+   "net_flow": -21568.24
+  },
+  {
+   "fund_id": "F007",
+   "month": "2026-02",
+   "net_flow": 306606.12
+  },
+  {
+   "fund_id": "F007",
+   "month": "2026-03",
+   "net_flow": 12477.49
+  },
+  {
+   "fund_id": "F007",
+   "month": "2026-04",
+   "net_flow": 363287.24
+  },
+  {
+   "fund_id": "F007",
+   "month": "2026-05",
+   "net_flow": 158523.93
+  },
+  {
+   "fund_id": "F007",
+   "month": "2026-06",
+   "net_flow": 356893.49
+  },
+  {
+   "fund_id": "F008",
+   "month": "2026-01",
+   "net_flow": 582559.19
+  },
+  {
+   "fund_id": "F008",
+   "month": "2026-02",
+   "net_flow": 133552.81
+  },
+  {
+   "fund_id": "F008",
+   "month": "2026-03",
+   "net_flow": 505823.21
+  },
+  {
+   "fund_id": "F008",
+   "month": "2026-04",
+   "net_flow": 52019.36
+  },
+  {
+   "fund_id": "F008",
+   "month": "2026-05",
+   "net_flow": 236484.9
+  },
+  {
+   "fund_id": "F008",
+   "month": "2026-06",
+   "net_flow": 190010.62
+  },
+  {
+   "fund_id": "F009",
+   "month": "2026-01",
+   "net_flow": 196760.96
+  },
+  {
+   "fund_id": "F009",
+   "month": "2026-02",
+   "net_flow": 63231.75
+  },
+  {
+   "fund_id": "F009",
+   "month": "2026-03",
+   "net_flow": 236050.89
+  },
+  {
+   "fund_id": "F009",
+   "month": "2026-04",
+   "net_flow": 198612.89
+  },
+  {
+   "fund_id": "F009",
+   "month": "2026-05",
+   "net_flow": 48488.7
+  },
+  {
+   "fund_id": "F009",
+   "month": "2026-06",
+   "net_flow": 200781.19
+  },
+  {
+   "fund_id": "F010",
+   "month": "2026-01",
+   "net_flow": 678310.35
+  },
+  {
+   "fund_id": "F010",
+   "month": "2026-02",
+   "net_flow": 384344.34
+  },
+  {
+   "fund_id": "F010",
+   "month": "2026-03",
+   "net_flow": 501742.03
+  },
+  {
+   "fund_id": "F010",
+   "month": "2026-04",
+   "net_flow": 533933.53
+  },
+  {
+   "fund_id": "F010",
+   "month": "2026-05",
+   "net_flow": 616944.17
+  },
+  {
+   "fund_id": "F010",
+   "month": "2026-06",
+   "net_flow": 419358.52
+  },
+  {
+   "fund_id": "F011",
+   "month": "2026-01",
+   "net_flow": 141981.81
+  },
+  {
+   "fund_id": "F011",
+   "month": "2026-02",
+   "net_flow": 267818.14
+  },
+  {
+   "fund_id": "F011",
+   "month": "2026-03",
+   "net_flow": 276575.89
+  },
+  {
+   "fund_id": "F011",
+   "month": "2026-04",
+   "net_flow": 289862.71
+  },
+  {
+   "fund_id": "F011",
+   "month": "2026-05",
+   "net_flow": 348500.31
+  },
+  {
+   "fund_id": "F011",
+   "month": "2026-06",
+   "net_flow": 203648.82
+  },
+  {
+   "fund_id": "F012",
+   "month": "2026-01",
+   "net_flow": -64558.96
+  },
+  {
+   "fund_id": "F012",
+   "month": "2026-02",
+   "net_flow": 404976.49
+  },
+  {
+   "fund_id": "F012",
+   "month": "2026-03",
+   "net_flow": 259630.79
+  },
+  {
+   "fund_id": "F012",
+   "month": "2026-04",
+   "net_flow": 379679.54
+  },
+  {
+   "fund_id": "F012",
+   "month": "2026-05",
+   "net_flow": 508619.71
+  },
+  {
+   "fund_id": "F012",
+   "month": "2026-06",
+   "net_flow": 110642.62
+  }
+ ],
+ "outreach": [
+  {
+   "advisor_id": "ADV002",
+   "advisor_name": "David White 2",
+   "client_id": "C0011",
+   "client_name": "Finley Evans 11",
+   "total_value": 2234284.32,
+   "rank_in_advisor": 1
+  },
+  {
+   "advisor_id": "ADV002",
+   "advisor_name": "David White 2",
+   "client_id": "C0012",
+   "client_name": "Casey Jenkins 12",
+   "total_value": 1322174.46,
+   "rank_in_advisor": 2
+  },
+  {
+   "advisor_id": "ADV003",
+   "advisor_name": "Lisa Thompson 3",
+   "client_id": "C0017",
+   "client_name": "Blake Hayes 17",
+   "total_value": 2867456.4000000004,
+   "rank_in_advisor": 1
+  },
+  {
+   "advisor_id": "ADV003",
+   "advisor_name": "Lisa Thompson 3",
+   "client_id": "C0013",
+   "client_name": "Hayden Carter 13",
+   "total_value": 2709120.95,
+   "rank_in_advisor": 2
+  },
+  {
+   "advisor_id": "ADV003",
+   "advisor_name": "Lisa Thompson 3",
+   "client_id": "C0018",
+   "client_name": "Gray Kelly 18",
+   "total_value": 2005675.55,
+   "rank_in_advisor": 3
+  },
+  {
+   "advisor_id": "ADV003",
+   "advisor_name": "Lisa Thompson 3",
+   "client_id": "C0016",
+   "client_name": "Gray Kelly 16",
+   "total_value": 1737578.78,
+   "rank_in_advisor": 4
+  },
+  {
+   "advisor_id": "ADV003",
+   "advisor_name": "Lisa Thompson 3",
+   "client_id": "C0014",
+   "client_name": "Alex Carter 14",
+   "total_value": 1224401.6,
+   "rank_in_advisor": 5
+  },
+  {
+   "advisor_id": "ADV004",
+   "advisor_name": "Michael Thompson 4",
+   "client_id": "C0024",
+   "client_name": "Ellis Hayes 24",
+   "total_value": 2971827.6,
+   "rank_in_advisor": 1
+  },
+  {
+   "advisor_id": "ADV004",
+   "advisor_name": "Michael Thompson 4",
+   "client_id": "C0023",
+   "client_name": "Finley Carter 23",
+   "total_value": 2334746.45,
+   "rank_in_advisor": 2
+  },
+  {
+   "advisor_id": "ADV004",
+   "advisor_name": "Michael Thompson 4",
+   "client_id": "C0022",
+   "client_name": "Jordan Foster 22",
+   "total_value": 2050804.52,
+   "rank_in_advisor": 3
+  },
+  {
+   "advisor_id": "ADV004",
+   "advisor_name": "Michael Thompson 4",
+   "client_id": "C0019",
+   "client_name": "Hayden Jenkins 19",
+   "total_value": 1821127.43,
+   "rank_in_advisor": 4
+  },
+  {
+   "advisor_id": "ADV004",
+   "advisor_name": "Michael Thompson 4",
+   "client_id": "C0021",
+   "client_name": "Alex Carter 21",
+   "total_value": 1800228.66,
+   "rank_in_advisor": 5
+  },
+  {
+   "advisor_id": "ADV005",
+   "advisor_name": "Lisa Young 5",
+   "client_id": "C0029",
+   "client_name": "Ellis Jenkins 29",
+   "total_value": 2795282.41,
+   "rank_in_advisor": 1
+  },
+  {
+   "advisor_id": "ADV005",
+   "advisor_name": "Lisa Young 5",
+   "client_id": "C0026",
+   "client_name": "Alex Foster 26",
+   "total_value": 1657673.6,
+   "rank_in_advisor": 2
+  },
+  {
+   "advisor_id": "ADV005",
+   "advisor_name": "Lisa Young 5",
+   "client_id": "C0028",
+   "client_name": "Jordan Carter 28",
+   "total_value": 1477139.74,
+   "rank_in_advisor": 3
+  },
+  {
+   "advisor_id": "ADV005",
+   "advisor_name": "Lisa Young 5",
+   "client_id": "C0025",
+   "client_name": "Casey Irving 25",
+   "total_value": 1444783.55,
+   "rank_in_advisor": 4
+  },
+  {
+   "advisor_id": "ADV005",
+   "advisor_name": "Lisa Young 5",
+   "client_id": "C0027",
+   "client_name": "Jordan Davis 27",
+   "total_value": 1233822.07,
+   "rank_in_advisor": 5
+  }
+ ],
+ "exceptions": [
+  {
+   "exception_type": "DUPLICATE_HOLDING",
+   "entity_id": "A0007|F003|2026-06-30",
+   "detail": "2 rows"
+  },
+  {
+   "exception_type": "INVALID_TRANSACTION",
+   "entity_id": "T005001",
+   "detail": "PURCHASE units=-10.0 amount=-250.0"
+  },
+  {
+   "exception_type": "MISSING_PRICE",
+   "entity_id": "F011",
+   "detail": "no valid price on or before 2026-06-30"
+  },
+  {
+   "exception_type": "STALE_PRICE",
+   "entity_id": "F012",
+   "detail": "latest price 2026-06-15"
+  }
+ ]
+}

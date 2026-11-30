@@ -75,6 +75,17 @@ Built by hand in Excel and saved as `reports/sample_output.xlsx` (steps in `docs
 
 Default run output (rows returned): latest_price 11, account_holdings 927, transaction_detail 2085, monthly_net_flows 72, outreach_candidates 17, data_exceptions 4. Exit code 0. Workbook written to reports/Fund_Reporting_Output.xlsx, log to logs/run.log.
 
+## Dashboard
+
+`site/index.html` is a static dashboard of the same report: headline figures, monthly purchases against redemptions, position value by fund, net flow by fund and month, the advisor outreach list and the data exceptions. Its data file `site/data.json` comes from the same six queries:
+
+```
+python src/export_dashboard.py
+python -m http.server 8765 --directory site
+```
+
+Vercel serves the `site` folder as a static page (`vercel.json`); nothing is built on deploy.
+
 ## Data checks and fail-closed behaviour
 
 generate_fund_reports.py exits:

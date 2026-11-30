@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fund Reporting Dashboard (synthetic data)</title>
+<meta name="description" content="Fund exposure, monthly net flows, advisor outreach and data-quality exceptions from a Python/SQLite reporting pipeline on synthetic data.">
+<style>
+:root {
+  color-scheme: light;
+  --page: #f9f9f7; --surface: #fcfcfb; --ink: #0b0b0b; --ink-2: #52514e; --muted: #898781;
+  --grid: #e1e0d9; --axis: #c3c2b7; --ring: rgba(11,11,11,0.10);
+  --s1: #2a78d6; --s2: #eb6834; --pos: #2a78d6; --neg: #e34948; --mid: #f0efec;
+  --good: #0ca30c; --warning: #fab219; --serious: #ec835a; --critical: #d03b3b;
+  --banner: #fff6e0; --banner-ink: #5c4300;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --page: #0d0d0d; --surface: #1a1a19; --ink: #f0efec; --ink-2: #c3c2b7; --muted: #898781;
+    --grid: #2c2c2a; --axis: #383835; --ring: rgba(255,255,255,0.10);
+    --s1: #3987e5; --s2: #d95926; --pos: #3987e5; --neg: #e66767; --mid: #383835;
+    --banner: #2b2414; --banner-ink: #f3d48a;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--ink);
+  font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+.wrap { max-width: 1180px; margin: 0 auto; padding: 32px 20px 56px; }
+header h1 { font-size: 26px; line-height: 1.2; margin: 0 0 4px; letter-spacing: -0.01em; }
+header p { margin: 0; color: var(--ink-2); }
+.banner { margin: 18px 0 24px; padding: 10px 14px; border-radius: 10px; background: var(--banner);
+  color: var(--banner-ink); font-size: 13.5px; }
+.banner strong { font-weight: 650; }
+.kpis { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; margin-bottom: 16px; }
+@media (max-width: 1000px) { .kpis { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 520px) { .kpis { grid-template-columns: repeat(2, 1fr); } }
+.card { background: var(--surface); border-radius: 14px; box-shadow: 0 0 0 1px var(--ring); padding: 16px 18px; }
+.kpi .label { font-size: 12.5px; color: var(--ink-2); }
+.kpi .value { font-size: 26px; font-weight: 650; margin-top: 2px; letter-spacing: -0.01em; }
+.kpi .sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+@media (max-width: 860px) { .grid2 { grid-template-columns: 1fr; } }
+h2 { font-size: 15.5px; margin: 0; font-weight: 650; }
+.cap { font-size: 12.5px; color: var(--ink-2); margin: 2px 0 12px; }
+.legend { display: flex; gap: 16px; font-size: 12.5px; color: var(--ink-2); margin-bottom: 6px; }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+svg { display: block; width: 100%; height: auto; overflow: visible; }
+svg text { fill: var(--muted); font-size: 11.5px; font-variant-numeric: tabular-nums; }
+svg .lbl { fill: var(--ink-2); font-size: 12px; }
+.hit { fill: transparent; cursor: default; }
+.bar-group:hover .bar { opacity: .85; }
+table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+th { text-align: left; font-weight: 600; color: var(--ink-2); font-size: 12px; padding: 8px 10px; border-bottom: 1px solid var(--axis); }
+td { padding: 8px 10px; border-bottom: 1px solid var(--grid); }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+tr:last-child td { border-bottom: 0; }
+.chip { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600;
+  padding: 2px 8px 2px 6px; border-radius: 999px; white-space: nowrap; background: color-mix(in oklab, var(--c) 16%, transparent); }
+.chip svg { width: 12px; height: 12px; display: inline; }
+.heat { display: grid; gap: 2px; font-size: 12px; }
+.heat .h { color: var(--muted); font-size: 11.5px; text-align: center; padding-bottom: 2px; }
+.heat .f { color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-right: 8px; align-self: center; }
+.heat .c { height: 30px; border-radius: 4px; }
+.scale { display: flex; align-items: center; gap: 8px; font-size: 11.5px; color: var(--muted); margin-top: 10px; }
+.scale .bar { flex: 0 0 160px; height: 8px; border-radius: 4px;
+  background: linear-gradient(90deg, var(--neg), var(--mid), var(--pos)); }
+details { margin-top: 10px; font-size: 12.5px; color: var(--ink-2); }
+details table { margin-top: 6px; }
+#tip { position: fixed; pointer-events: none; z-index: 9; background: var(--surface); color: var(--ink);
+  box-shadow: 0 0 0 1px var(--ring), 0 6px 20px rgba(0,0,0,.14); border-radius: 8px; padding: 8px 10px;
+  font-size: 12.5px; line-height: 1.45; opacity: 0; transition: opacity .08s; max-width: 260px; }
+#tip b { font-weight: 650; }
+footer { margin-top: 28px; font-size: 12.5px; color: var(--muted); }
+footer a { color: var(--ink-2); }
+.err { padding: 40px; text-align: center; color: var(--ink-2); }
+</style>
+</head>
+<body>
+<div class="wrap" id="app"><p class="err">Loading report data…</p></div>
+<div id="tip" role="tooltip"></div>
+<script>
+const $ = (h) => { const t = document.createElement("template"); t.innerHTML = h.trim(); return t.content.firstChild; };
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const money = (v, d = 1) => v == null ? "—" : (Math.abs(v) >= 1e6 ? `$${(v / 1e6).toFixed(d)}M`
+  : Math.abs(v) >= 1e3 ? `$${(v / 1e3).toFixed(0)}K` : `$${v.toFixed(0)}`);
+const full = (v) => v == null ? "—" : v.toLocaleString("en-CA", { style: "currency", currency: "CAD", maximumFractionDigits: 0 });
+const MONTH = (m) => new Date(m + "-01T00:00:00").toLocaleString("en-CA", { month: "short" });
+const tip = document.getElementById("tip");
+function showTip(e, html) { tip.innerHTML = html; tip.style.opacity = 1;
+  const x = Math.min(e.clientX + 14, innerWidth - tip.offsetWidth - 8), y = Math.max(8, e.clientY - tip.offsetHeight - 12);
+  tip.style.left = x + "px"; tip.style.top = y + "px"; }
+const hideTip = () => { tip.style.opacity = 0; };
+function bindTips(root) {
+  root.querySelectorAll("[data-tip]").forEach((el) => {
+    el.addEventListener("mousemove", (e) => showTip(e, el.dataset.tip));
+    el.addEventListener("mouseleave", hideTip);
+  });
+}
+// Bar with 4px rounded data-end, square at the baseline.
+function vbar(x, y, w, h, r = 4) { r = Math.min(r, h, w / 2);
+  return `M${x},${y + h}V${y + r}Q${x},${y} ${x + r},${y}H${x + w - r}Q${x + w},${y} ${x + w},${y + r}V${y + h}Z`; }
+function hbar(x, y, w, h, r = 4) { r = Math.min(r, w, h / 2);
+  return `M${x},${y}H${x + w - r}Q${x + w},${y} ${x + w},${y + r}V${y + h - r}Q${x + w},${y + h} ${x + w - r},${y + h}H${x}Z`; }
+// Axis max that splits into 4 round steps.
+function niceMax(v) { const raw = v / 4, p = 10 ** Math.floor(Math.log10(raw));
+  const step = [1, 2, 2.5, 5, 10].map((m) => m * p).find((s) => s >= raw); return step * 4; }
+
+const STATUS = {
+  MISSING_PRICE: ["critical", "Missing price", "No valid price on the reporting date; positions show no value."],
+  INVALID_TRANSACTION: ["critical", "Invalid transaction", "Negative units or amount; kept out of reported totals."],
+  STALE_PRICE: ["serious", "Stale price", "Latest price is older than the 5-day window."],
+  DUPLICATE_HOLDING: ["serious", "Duplicate holding", "Same account, fund and date twice; it double-counts in exposure."],
+};
+const ICON = {
+  critical: '<svg viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="6" fill="var(--critical)"/><path d="M4 4l4 4M8 4l-4 4" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg>',
+  serious: '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 .8 11.4 10.8H.6Z" fill="var(--serious)"/><path d="M6 4.4v3" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/><circle cx="6" cy="9" r=".8" fill="#fff"/></svg>',
+};
+const chip = (level, text) => `<span class="chip" style="--c:var(--${level})">${ICON[level]}${esc(text)}</span>`;
+
+function monthlyChart(rows) {
+  const W = 620, H = 260, L = 52, B = 26, T = 10, plotH = H - B - T, plotW = W - L - 8;
+  const max = niceMax(Math.max(...rows.flatMap((r) => [r.purchases, r.redemptions])));
+  const gw = plotW / rows.length, bw = Math.min(26, gw * 0.3), gap = 2;
+  const y = (v) => T + plotH - (v / max) * plotH;
+  let s = "";
+  for (let i = 0; i <= 4; i++) { const v = (max / 4) * i, yy = y(v);
+    s += `<line x1="${L}" x2="${W - 8}" y1="${yy}" y2="${yy}" stroke="var(--${i ? "grid" : "axis"})" stroke-width="1"/>`;
+    s += `<text x="${L - 8}" y="${yy + 4}" text-anchor="end">${money(v, 0)}</text>`; }
+  rows.forEach((r, i) => {
+    const cx = L + gw * i + gw / 2, x1 = cx - bw - gap / 2, x2 = cx + gap / 2;
+    const t = `<b>${MONTH(r.month)} 2026</b><br>Purchases ${full(r.purchases)}<br>Redemptions ${full(r.redemptions)}<br>Net flow ${full(r.net_flow)}`;
+    s += `<g class="bar-group" data-tip="${esc(t)}"><rect class="hit" x="${L + gw * i}" y="${T}" width="${gw}" height="${plotH}"/>
+      <path class="bar" d="${vbar(x1, y(r.purchases), bw, y(0) - y(r.purchases))}" fill="var(--s1)"/>
+      <path class="bar" d="${vbar(x2, y(r.redemptions), bw, y(0) - y(r.redemptions))}" fill="var(--s2)"/></g>`;
+    s += `<text x="${cx}" y="${H - 6}" text-anchor="middle">${MONTH(r.month)}</text>`;
+  });
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Monthly posted purchases and redemptions, January to June 2026">${s}</svg>`;
+}
+
+function exposureChart(funds) {
+  const rows = [...funds].sort((a, b) => (b.position_value ?? -1) - (a.position_value ?? -1));
+  const W = 520, rowH = 26, L = 170, R = 70, T = 4, H = T + rows.length * rowH;
+  const max = Math.max(...rows.map((f) => f.position_value || 0));
+  let s = "";
+  rows.forEach((f, i) => {
+    const yy = T + i * rowH, name = `${f.fund_id} · ${f.fund_type === "MUTUAL" ? "Mutual" : "Segregated"}`;
+    s += `<text class="lbl" x="0" y="${yy + 17}">${esc(name)}</text>`;
+    if (f.position_value == null) {
+      s += `<text x="${L}" y="${yy + 17}" fill="var(--critical)" style="fill:var(--critical);font-weight:600">no price, value unknown</text>`;
+      return; }
+    const w = ((W - L - R) * f.position_value) / max;
+    const t = `<b>${esc(f.fund_name)}</b> (${f.fund_id})<br>${f.fund_type === "MUTUAL" ? "Mutual" : "Segregated"} · ${esc(f.asset_class)} · ${f.currency}<br>Position value ${full(f.position_value)}<br>Latest price ${f.price.toFixed(4)} on ${f.price_date}`;
+    s += `<g class="bar-group" data-tip="${esc(t)}"><rect class="hit" x="0" y="${yy}" width="${W}" height="${rowH}"/>
+      <path class="bar" d="${hbar(L, yy + 5, Math.max(w, 2), rowH - 10)}" fill="var(--s1)"/></g>
+      <text x="${L + w + 6}" y="${yy + 17}">${money(f.position_value)}</text>`;
+  });
+  s += `<line x1="${L}" x2="${L}" y1="0" y2="${H}" stroke="var(--axis)"/>`;
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Position value by fund on the reporting date">${s}</svg>`;
+}
+
+function heatmap(funds, cells) {
+  const months = [...new Set(cells.map((c) => c.month))].sort();
+  const val = new Map(cells.map((c) => [c.fund_id + c.month, c.net_flow]));
+  const maxAbs = Math.max(...cells.map((c) => Math.abs(c.net_flow)));
+  const color = (v) => `color-mix(in oklab, var(${v >= 0 ? "--pos" : "--neg"}) ${Math.round(Math.sqrt(Math.abs(v) / maxAbs) * 100)}%, var(--mid))`;
+  let h = `<div class="heat" style="grid-template-columns: 150px repeat(${months.length}, 1fr)"><div></div>`;
+  months.forEach((m) => { h += `<div class="h">${MONTH(m)}</div>`; });
+  funds.forEach((f) => {
+    h += `<div class="f" title="${esc(f.fund_name)}">${f.fund_id} · ${esc(f.fund_name.replace(/ \d+$/, ""))}</div>`;
+    months.forEach((m) => { const v = val.get(f.fund_id + m);
+      h += v == null ? `<div class="c" style="background:var(--grid)" data-tip="${esc(`<b>${f.fund_id}</b> ${MONTH(m)}: no posted trades`)}"></div>`
+        : `<div class="c" style="background:${color(v)}" data-tip="${esc(`<b>${esc(f.fund_name)}</b><br>${MONTH(m)} 2026 net flow ${full(v)}`)}"></div>`; });
+  });
+  return h + `</div><div class="scale"><span>Net outflow</span><span class="bar"></span><span>Net inflow (up to ${money(maxAbs)})</span></div>`;
+}
+
+function render(d) {
+  const k = d.kpis, m = d.meta;
+  const per = `${m.start} to ${m.end}`;
+  const app = document.getElementById("app");
+  app.innerHTML = `
+  <header><h1>Fund reporting dashboard</h1>
+    <p>Reporting date ${m.as_of} · flow period ${per} · campaign ${esc(m.campaign)}</p></header>
+  <div class="banner"><strong>Synthetic data.</strong> ${esc(m.disclaimer)}</div>
+  <section class="kpis">
+    <div class="card kpi"><div class="label">Total position value</div><div class="value">${money(k.total_position_value)}</div><div class="sub">on ${m.as_of}, priced funds only</div></div>
+    <div class="card kpi"><div class="label">Posted inflows</div><div class="value">${money(k.inflows)}</div><div class="sub">purchases, ${per}</div></div>
+    <div class="card kpi"><div class="label">Posted outflows</div><div class="value">${money(k.outflows)}</div><div class="sub">redemptions, ${per}</div></div>
+    <div class="card kpi"><div class="label">Net flow</div><div class="value">${money(k.net_flow)}</div><div class="sub">inflows minus outflows</div></div>
+    <div class="card kpi"><div class="label">Funds priced</div><div class="value">${k.funds_priced} of ${k.funds_total}</div><div class="sub">latest valid price found</div></div>
+    <div class="card kpi"><div class="label">Data exceptions</div><div class="value">${k.exceptions}</div><div class="sub">${chip("serious", "needs review")}</div></div>
+  </section>
+  <section class="grid2">
+    <div class="card"><h2>Monthly purchases vs redemptions</h2>
+      <p class="cap">Posted, valid transactions, all funds, January to June 2026</p>
+      <div class="legend"><span><i style="background:var(--s1)"></i>Purchases</span><span><i style="background:var(--s2)"></i>Redemptions</span></div>
+      ${monthlyChart(d.monthly)}
+      <details><summary>Show as table</summary><table><thead><tr><th>Month</th><th class="num">Purchases</th><th class="num">Redemptions</th><th class="num">Net flow</th></tr></thead><tbody>
+      ${d.monthly.map((r) => `<tr><td>${r.month}</td><td class="num">${full(r.purchases)}</td><td class="num">${full(r.redemptions)}</td><td class="num">${full(r.net_flow)}</td></tr>`).join("")}
+      </tbody></table></details></div>
+    <div class="card"><h2>Position value by fund</h2>
+      <p class="cap">Units × latest valid price on ${m.as_of}. Includes the duplicate holding, shown on purpose.</p>
+      ${exposureChart(d.funds)}</div>
+  </section>
+  <section class="card" style="margin-bottom:16px"><h2>Net flow by fund and month</h2>
+    <p class="cap">Purchases minus redemptions; deeper blue means more money in. Hover a cell for the amount.</p>
+    ${heatmap(d.funds, d.fund_month)}</section>
+  <section class="grid2">
+    <div class="card"><h2>Advisor outreach worklist</h2>
+      <p class="cap">High-net-worth clients at or above the value threshold, not yet contacted for ${esc(m.campaign)}, top 5 per advisor. No emails are sent.</p>
+      <table><thead><tr><th>Advisor</th><th>Client</th><th class="num">Rank</th><th class="num">Total value</th></tr></thead><tbody>
+      ${d.outreach.map((o) => `<tr><td>${esc(o.advisor_name)}</td><td>${esc(o.client_name)} <span style="color:var(--muted)">${o.client_id}</span></td><td class="num">${o.rank_in_advisor}</td><td class="num">${full(o.total_value)}</td></tr>`).join("")}
+      </tbody></table></div>
+    <div class="card"><h2>Data exceptions</h2>
+      <p class="cap">The four errors injected into the synthetic data on purpose. The report still runs because they are within the limit of 10; more would stop it.</p>
+      <table><thead><tr><th>Check</th><th>Record</th><th>What it means</th></tr></thead><tbody>
+      ${d.exceptions.map((x) => { const [lvl, name, why] = STATUS[x.exception_type] || ["serious", x.exception_type, ""];
+        return `<tr><td>${chip(lvl, name)}</td><td style="word-break:break-all"><code>${esc(x.entity_id)}</code><div style="color:var(--muted);font-size:12px">${esc(x.detail)}</div></td><td style="color:var(--ink-2)">${esc(why)}</td></tr>`; }).join("")}
+      </tbody></table></div>
+  </section>
+  <footer>Built from the six SQL queries in <a href="https://github.com/Jrudani21/fund-reporting-pipeline">fund-reporting-pipeline</a>.
+    Data file <code>site/data.json</code> is written by <code>python src/export_dashboard.py</code>. All records are synthetic.</footer>`;
+  bindTips(app);
+}
+
+fetch("data.json").then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(render)
+  .catch((e) => { document.getElementById("app").innerHTML = `<p class="err">Could not load data.json (${esc(e.message)}).</p>`; });
+</script>
+</body>
+</html>
